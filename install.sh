@@ -93,4 +93,4 @@ fi
 for t in zsh starship nvim ghostty git; do
   command -v "$t" >/dev/null || echo "note: '$t' not found in PATH (install it separately)"
 done
-echo "Done. Install Maple Mono and restart your terminal."
+echo "Done. Restart your terminal."
