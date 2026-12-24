@@ -23,12 +23,26 @@ if command -v brew >/dev/null; then
   brew install git zsh neovim starship
   if [ "$OS" = macos ]; then
     brew install --cask ghostty font-maple-mono-nf
-  else
-    echo "note: install Ghostty and Maple Mono on Linux separately (not in Homebrew)."
   fi
 else
   echo "Homebrew not found. Install it from https://brew.sh and re-run." >&2
   exit 1
+fi
+
+# Maple Mono NF on Linux (not in Homebrew): download into ~/.local/share/fonts
+if [ "$OS" = linux ] && ! fc-list | grep -qi "Maple Mono NF"; then
+  FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/MapleMonoNF"
+  TMP="$(mktemp -d)"
+  echo "Installing Maple Mono NF -> $FONT_DIR"
+  if curl -fsSL -o "$TMP/maple.zip" "https://github.com/subframe7536/maple-font/releases/latest/download/MapleMono-NF.zip" \
+     && unzip -qo "$TMP/maple.zip" -d "$TMP/maple"; then
+    mkdir -p "$FONT_DIR"
+    find "$TMP/maple" -name '*.ttf' -exec cp {} "$FONT_DIR/" \;
+    fc-cache -f "$FONT_DIR"
+  else
+    echo "warning: Maple Mono NF download failed; install it manually." >&2
+  fi
+  rm -rf "$TMP"
 fi
 
 link() {
