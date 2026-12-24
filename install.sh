@@ -1,27 +1,25 @@
 #!/usr/bin/env bash
-# Usage: bash install.sh [--native]
+# Usage: bash install.sh
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 STAMP="$(date +%Y%m%d%H%M%S)"
-VM=ubuntu
-UBUNTU_VERSION="${UBUNTU_VERSION:-26.04}"
-NATIVE=0
+export PATH="$HOME/.local/bin:$PATH"
 
 log()  { printf '==> %s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
 die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-# guest: inside an nsl or Lima machine
 detect_platform() {
   case "$(uname -s)" in
     Darwin) echo macos ;;
     Linux)
-      if [[ -n ${WSL_DISTRO_NAME:-} ]] || grep -qi microsoft /proc/version 2>/dev/null; then
+      # Containers on WSL also report a Microsoft kernel, so check them first
+      if [[ -e /run/.containerenv || -e /.dockerenv ]]; then
+        echo container
+      elif [[ -n ${WSL_DISTRO_NAME:-} ]] || grep -qi microsoft /proc/version 2>/dev/null; then
         echo wsl
-      elif [[ -e /usr/bin/nsl-open || -d /mnt/lima-cidata ]]; then
-        echo guest
       else
         echo linux
       fi ;;
@@ -54,7 +52,7 @@ copy() {
   log "Copied $2"
 }
 
-# ---- tools (WSL, guest, native) ----
+# ---- host tools ----
 
 load_brew() {
   local b
@@ -85,14 +83,43 @@ brew_install() {
 }
 
 install_tools() {
-  if [[ $PLATFORM == wsl || $PLATFORM == guest ]]; then
+  if [[ $PLATFORM == wsl ]]; then
     sudo apt-get update
-    sudo apt-get install -y build-essential curl file git procps zsh
+    sudo apt-get install -y build-essential curl file git podman procps uidmap zsh
   fi
   ensure_brew
   have git || brew_install git
   have zsh || brew_install zsh
-  brew_install neovim starship
+  brew_install neovim starship devcontainer
+  if [[ $PLATFORM == macos ]]; then
+    have podman || brew_install podman
+    [[ -n $(podman machine list -q) ]] || podman machine init
+  fi
+  have podman || warn "podman not found. Install it before using dev."
+}
+
+# ---- tools (inside a devcontainer) ----
+
+# fetch <url> <directory>: unpack a release tarball
+fetch() {
+  mkdir -p "$2"
+  curl -fsSL "$1" | tar -xz -C "$2"
+}
+
+install_container_tools() {
+  local sudo_cmd="" arch
+  [[ $EUID -eq 0 ]] || sudo_cmd=sudo
+  if ! { have zsh && have git && have curl; }; then
+    have apt-get || die "Only Debian and Ubuntu based containers are supported"
+    $sudo_cmd apt-get update
+    $sudo_cmd apt-get install -y ca-certificates curl git zsh
+  fi
+  arch="$(uname -m)"
+  if ! have nvim; then
+    fetch "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${arch/aarch64/arm64}.tar.gz" "$HOME/.local/opt"
+    link "$HOME/.local/opt/nvim-linux-${arch/aarch64/arm64}/bin/nvim" "$HOME/.local/bin/nvim"
+  fi
+  have starship || fetch "https://github.com/starship/starship/releases/latest/download/starship-${arch}-unknown-linux-musl.tar.gz" "$HOME/.local/bin"
 }
 
 link_tools() {
@@ -122,12 +149,6 @@ lua_list() {
 # write_local <file> <lua statements>
 write_local() {
   printf 'return function(config, wezterm)\n%s\nend\n' "$2" > "$1"
-}
-
-# Lua that binds Ctrl+Shift+H to a host shell
-host_tab() {
-  printf "  table.insert(config.keys, { key = 'h', mods = 'CTRL|SHIFT',\n"
-  printf "    action = wezterm.action.SpawnCommandInNewTab %s })" "$1"
 }
 
 # configure_wezterm <lua statements>
@@ -203,85 +224,38 @@ configure_wezterm_windows() {
   write_local "$win_dir/local.lua" "  local domains = wezterm.default_wsl_domains()
   for _, d in ipairs(domains) do d.default_cwd = '~' end
   config.wsl_domains = domains
-  config.default_domain = 'WSL:${WSL_DISTRO_NAME:-Ubuntu}'
-$(host_tab "{ domain = { DomainName = 'local' }, args = { 'powershell.exe' } }")"
+  config.default_domain = 'WSL:${WSL_DISTRO_NAME:-Ubuntu}'"
   link "$win_dir" "$HOME/.config/wezterm"
 }
 
-# ---- Ubuntu VM (nsl on Linux, Lima on macOS) ----
-
-check_repo_location() {
-  local home
-  home="$(cd "$HOME" && pwd -P)"
-  [[ $REPO == "$home"/* ]] || die "Clone the repo somewhere under $HOME"
-}
-
-ensure_nsl() {
-  have nsl || die "nsl not found. Turn on WSL Mode in Control Center, then rerun."
-  nsl run -m "$VM" --cd / true 2>/dev/null && return 0
-  nsl doctor || die "Fix the items above, then rerun."
-  nsl create "$VM" --distro "ubuntu:$UBUNTU_VERSION"
-}
-
-ensure_lima() {
-  ensure_brew
-  brew_install lima
-  limactl list -q | grep -qx "$VM" && return 0
-  limactl start --name="$VM" --tty=false --mount-writable "template:ubuntu-$UBUNTU_VERSION"
-}
-
-setup_vm() {
-  local enter zsh_cmd='cd; SHELL=/usr/bin/zsh exec zsh -l'
-  check_repo_location
-  if [[ $PLATFORM == linux ]]; then
-    load_brew || true
-    ensure_nsl
-    nsl run -m "$VM" --cd / bash "/mnt/host$REPO/install.sh"
-    enter=("$(command -v nsl)" run -m "$VM" --cd /)
-    install_wezterm_linux
-  else
-    ensure_lima
-    limactl shell --start --workdir / "$VM" bash "$REPO/install.sh"
-    enter=("$(command -v limactl)" shell --start --workdir / "$VM")
-    install_wezterm_macos
-  fi
-  configure_wezterm "  config.default_prog = $(lua_list "${enter[@]}" sh -c "$zsh_cmd")
-$(host_tab "{ args = $(lua_list "${SHELL:-/bin/bash}" -l) }")"
-}
-
-setup_native() {
-  install_tools
-  if [[ $PLATFORM == macos ]]; then install_wezterm_macos; else install_wezterm_linux; fi
-  configure_wezterm "  config.default_prog = $(lua_list "$(command -v zsh)" -l)"
-  link_tools
-}
-
 main() {
-  case ${1:-} in
-    "") ;;
-    --native) NATIVE=1 ;;
-    *) die "Usage: bash install.sh [--native]" ;;
-  esac
-  [[ $EUID -ne 0 ]] || die "Do not run as root"
-
+  [[ $# -eq 0 ]] || die "Usage: bash install.sh"
   PLATFORM="$(detect_platform)"
   log "Platform: $PLATFORM"
 
+  if [[ $PLATFORM == container ]]; then
+    install_container_tools
+    link_tools
+    return
+  fi
+
+  [[ $EUID -ne 0 ]] || die "Do not run as root"
+  install_tools
   case $PLATFORM in
-    guest)
-      install_tools
-      link_tools
-      set_login_shell
-      return ;;
     wsl)
-      install_tools
       install_wezterm_windows
-      configure_wezterm_windows
-      link_tools
-      set_login_shell ;;
-    *)
-      if [[ $NATIVE -eq 1 ]]; then setup_native; else setup_vm; fi ;;
+      configure_wezterm_windows ;;
+    macos)
+      install_wezterm_macos
+      configure_wezterm "  config.default_prog = $(lua_list "$(command -v zsh)" -l)" ;;
+    linux)
+      install_wezterm_linux
+      configure_wezterm "  config.default_prog = $(lua_list "$(command -v zsh)" -l)" ;;
   esac
+  chmod +x "$REPO/bin/dev"
+  link "$REPO/bin/dev" "$HOME/.local/bin/dev"
+  link_tools
+  [[ $PLATFORM != wsl ]] || set_login_shell
 
   log "Done. Restart WezTerm."
 }

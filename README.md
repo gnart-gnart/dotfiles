@@ -2,11 +2,7 @@
 
 WezTerm, zsh, Neovim and Starship with the Bamboo Multiplex theme.
 
-| Host | WezTerm runs on | zsh, Neovim, Starship run in |
-|---|---|---|
-| Windows | Windows | WSL Ubuntu |
-| Bluefin | Bluefin | nsl Ubuntu |
-| macOS | macOS | Lima Ubuntu |
+WezTerm and your tools run on the host (WSL Ubuntu on Windows). Projects run in Podman devcontainers.
 
 Existing configs are renamed to `*.bak.<timestamp>`. Keep the clone where it is; configs link into it.
 
@@ -24,15 +20,14 @@ Existing configs are renamed to `*.bak.<timestamp>`. Keep the clone where it is;
 
 ## Bluefin
 
-1. In Control Center, turn on Game Mode, Developer Mode and WSL Mode. Reboot or log out when asked. WSL Mode may need to be turned on again afterwards.
-2. In a host terminal:
+1. In a terminal:
 
    ```sh
    git clone https://github.com/<user>/dotfiles.git ~/dotfiles
    bash ~/dotfiles/install.sh
    ```
 
-3. Open WezTerm.
+2. Open WezTerm.
 
 ## macOS
 
@@ -43,27 +38,31 @@ Existing configs are renamed to `*.bak.<timestamp>`. Keep the clone where it is;
    ```
 3. Open WezTerm.
 
-## Options
+## Devcontainers
 
-| Option | Effect |
-|---|---|
-| `bash install.sh --native` | Bluefin/macOS: no VM, install tools on the host |
-| `UBUNTU_VERSION=24.04 bash install.sh` | VM version, used only when creating it |
+```sh
+dev                  # current directory
+dev ~/code/project
+dev --rebuild
+```
+
+`dev` starts the project's devcontainer, installs these configs in it and opens zsh. Projects without a devcontainer config use `devcontainer/devcontainer.json`. Debian and Ubuntu based images are supported.
+
+- Source files are shared with the host. Anything else in the container is lost on rebuild.
+- Run `git commit` and `git push` on the host, or set up credentials in the container.
+- In Neovim inside a container, paste host text with `Ctrl+Shift+V`.
+- Exit and rerun `dev` to pick up config changes.
 
 ## Usage
 
 | Key | Action |
 |---|---|
-| `Ctrl+Shift+H` | Host shell tab |
-| `Ctrl+Shift+D` / `Ctrl+Shift+E` | Split right / down |
+| `Ctrl+Shift+D` / `Ctrl+Shift+E` | Split right / down (opens a host shell) |
 | `Ctrl+Shift+Arrow` | Switch pane |
 | `Space w` / `Space q` / `Space e` (Neovim) | Save / quit / file explorer |
 
-- The VM has its own home. Set up Git credentials there and keep projects there.
-- Host files: `/mnt/host/...` (Bluefin), `/Users/...` (macOS), `/mnt/c/...` (Windows).
 - Machine-specific shell settings: `~/.zshrc.local`.
-- In Neovim on Bluefin/macOS, paste host text with `Ctrl+Shift+V`.
-- On Windows, rerun `install.sh` after changing `wezterm/`. Edits to the Windows copy are replaced.
+- On Windows, keep projects in the Linux filesystem, and rerun `install.sh` after changing `wezterm/`. Edits to the Windows copy are replaced.
 
 ## Update
 

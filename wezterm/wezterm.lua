@@ -9,10 +9,6 @@ config.scrollback_lines = 10000
 config.window_padding = { left = 8, right = 8, top = 8, bottom = 8 }
 config.hide_tab_bar_if_only_one_tab = true
 config.use_fancy_tab_bar = false
-# make background blurry and translucent on all platforms
-config.window_background_opacity = 0.85
-config.macos_window_background_blur = 20
-config.win32_system_backdrop = "Acrylic"
 
 config.keys = {
   { key = 'd', mods = 'CTRL|SHIFT', action = wezterm.action.SplitHorizontal { domain = 'CurrentPaneDomain' } },

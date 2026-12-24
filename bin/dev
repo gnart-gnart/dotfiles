@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Usage: dev [--rebuild] [directory]
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$(readlink "${BASH_SOURCE[0]}" || echo "${BASH_SOURCE[0]}")")/.." && pwd -P)"
+
+rebuild=()
+if [[ ${1:-} == --rebuild ]]; then rebuild=(--remove-existing-container); shift; fi
+dir="$(cd "${1:-.}" && pwd -P)"
+
+args=(--docker-path podman --workspace-folder "$dir")
+if [[ ! -e $dir/.devcontainer && ! -e $dir/.devcontainer.json ]]; then
+  args+=(--override-config "$REPO/devcontainer/devcontainer.json")
+fi
+
+if [[ $(uname -s) == Darwin ]] && ! podman info >/dev/null 2>&1; then
+  podman machine start
+fi
+
+devcontainer up "${args[@]}" ${rebuild[@]+"${rebuild[@]}"}
+
+# Copied rather than mounted, so the container cannot modify host configs
+COPYFILE_DISABLE=1 tar -C "$REPO" --exclude .git -cf - . |
+  devcontainer exec "${args[@]}" sh -c 'rm -rf ~/.dotfiles && mkdir ~/.dotfiles && tar -xf - -C ~/.dotfiles'
+devcontainer exec "${args[@]}" bash -c 'bash ~/.dotfiles/install.sh'
+
+exec devcontainer exec "${args[@]}" \
+  --remote-env TERM=xterm-256color --remote-env COLORTERM=truecolor --remote-env LANG=C.UTF-8 \
+  zsh -l

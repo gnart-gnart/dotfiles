@@ -28,7 +28,7 @@ if vim.env.WSL_DISTRO_NAME then
     paste = { ['+'] = paste, ['*'] = paste },
     cache_enabled = 0,
   }
-elseif vim.uv.fs_stat('/usr/bin/nsl-open') or vim.uv.fs_stat('/mnt/lima-cidata') then
+elseif vim.uv.fs_stat('/run/.containerenv') or vim.uv.fs_stat('/.dockerenv') then
   -- WezTerm does not answer OSC 52 reads; use Ctrl+Shift+V for host text
   local osc52 = require('vim.ui.clipboard.osc52')
   local last = { { '' }, 'v' }
@@ -60,5 +60,3 @@ map('n', '<C-l>', '<C-w>l')
 vim.pack.add({ 'https://github.com/ribru17/bamboo.nvim' }, { confirm = false })
 require('bamboo').setup({ style = 'multiplex' })
 require('bamboo').load()
-
-vim.pack.add({ "https://github.com/xiyaowong/transparent.nvim" })
