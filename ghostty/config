@@ -1,6 +1,12 @@
 theme = Everforest Dark Hard
 background-opacity = 0.85
-background-blur-radius = 30
+# Same blur on macOS and Linux. Linux only reads "on/off" (intensity is ignored),
+# and needs a compositor that supports it (Wayland ext-background-effect-v1).
+background-blur = 30
+# macOS only; ignored elsewhere.
 macos-titlebar-style = transparent
 font-family = Maple Mono NF
 font-size = 14
+
+# Linux-only extras (Bluefin GNOME). Optional: skipped when the file is absent (macOS).
+config-file = ?config.linux

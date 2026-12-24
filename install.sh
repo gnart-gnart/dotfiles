@@ -49,7 +49,13 @@ link() {
 link "$DOTFILES/zsh/.zshrc"          "$HOME/.zshrc"
 link "$DOTFILES/starship/starship.toml" "$CONFIG/starship.toml"
 link "$DOTFILES/nvim"                "$CONFIG/nvim"
-link "$DOTFILES/ghostty/config"      "$CONFIG/ghostty/config"
+if [ "$OS" = linux ]; then
+  # Ghostty 1.3+ reads config.ghostty (Bluefin ships one); the shared config pulls in config.linux.
+  link "$DOTFILES/ghostty/config"      "$CONFIG/ghostty/config.ghostty"
+  link "$DOTFILES/ghostty/config.linux" "$CONFIG/ghostty/config.linux"
+else
+  link "$DOTFILES/ghostty/config"      "$CONFIG/ghostty/config"
+fi
 
 # macOS Ghostty prefers its Application Support path when it exists.
 if [ "$OS" = macos ]; then

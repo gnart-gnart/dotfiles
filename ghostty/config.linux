@@ -1,0 +1,35 @@
+# Linux / Bluefin GNOME settings, carried over from Bluefin's default Ghostty profile.
+# The theme is set in the shared config (Everforest), not here.
+
+# Run as a single GTK instance, consistent with GNOME app conventions
+gtk-single-instance = true
+
+# Style the header bar with Ghostty's theme colors
+window-theme = ghostty
+
+# Show current working directory in the window subtitle
+window-subtitle = working-directory
+
+# Extend the terminal background color into the window padding
+window-padding-color = extend
+window-padding-balance = true
+window-padding-x = 8
+window-padding-y = 4
+
+# GNOME apps don't show resize overlays
+resize-overlay = never
+
+# F11 is the GNOME standard for fullscreen
+keybind = f11=toggle_fullscreen
+
+mouse-hide-while-typing = true
+
+# Install xterm-ghostty terminfo on SSH hosts, fall back to xterm-256color
+shell-integration-features = ssh-env,ssh-terminfo
+
+# Notify when a command finishes in an unfocused window
+notify-on-command-finish = unfocused
+notify-on-command-finish-action = no-bell,notify
+
+window-width = 132
+window-height = 36
