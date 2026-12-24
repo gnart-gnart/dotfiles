@@ -3,7 +3,7 @@ vim.g.mapleader = " "
 vim.opt.number = true
 vim.opt.termguicolors = true
 vim.opt.background = "dark"
-vim.opt.guifont = "Maple Mono:h14" -- GUI clients; terminals use their own font
+vim.opt.guifont = "Maple Mono NF:h14" -- GUI clients; terminals use their own font
 
 vim.pack.add({ "https://github.com/sainnhe/everforest" })
 
