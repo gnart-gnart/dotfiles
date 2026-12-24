@@ -60,3 +60,5 @@ map('n', '<C-l>', '<C-w>l')
 vim.pack.add({ 'https://github.com/ribru17/bamboo.nvim' }, { confirm = false })
 require('bamboo').setup({ style = 'multiplex' })
 require('bamboo').load()
+
+vim.pack.add({ "https://github.com/xiyaowong/transparent.nvim" })

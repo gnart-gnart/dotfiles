@@ -23,8 +23,7 @@ autoload -Uz compinit && compinit -i
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 
-alias ll='ls -lah'
-alias vim=nvim
+alias kiro=kiro-cli
 
 # Machine-specific settings, not tracked
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
