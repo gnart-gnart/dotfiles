@@ -1,0 +1,32 @@
+for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  [[ -x $brew ]] && eval "$($brew shellenv)" && break
+done
+unset brew
+
+export EDITOR=nvim VISUAL=nvim
+
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt share_history hist_ignore_all_dups hist_ignore_space
+setopt auto_cd interactive_comments
+
+bindkey -e
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+
+[[ -n $HOMEBREW_PREFIX ]] && fpath+=("$HOMEBREW_PREFIX/share/zsh/site-functions")
+autoload -Uz compinit && compinit -i
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+
+alias ll='ls -lah'
+alias vim=nvim
+
+# Machine-specific settings, not tracked
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
+command -v starship >/dev/null && eval "$(starship init zsh)"
