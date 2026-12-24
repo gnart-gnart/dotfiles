@@ -77,6 +77,18 @@ if [ "$OS" = macos ]; then
   [ -e "$MAC_GHOSTTY" ] || [ -L "$MAC_GHOSTTY" ] && link "$DOTFILES/ghostty/config" "$MAC_GHOSTTY"
 fi
 
+# Linux: Homebrew's zsh isn't in /etc/shells, so chsh fails. Start zsh from ~/.bashrc instead.
+if [ "$OS" = linux ] && ! grep -q "dotfiles: exec zsh" "$HOME/.bashrc" 2>/dev/null; then
+  cat >> "$HOME/.bashrc" <<'BASHRC'
+
+# dotfiles: exec zsh (interactive shells only, not `bash -c`)
+if [[ $- == *i* && -z ${ZSH_VERSION:-} && -z ${BASH_EXECUTION_STRING:-} ]]; then
+  if command -v zsh >/dev/null; then exec zsh; fi
+fi
+BASHRC
+  echo "bashrc  added zsh launcher to ~/.bashrc"
+fi
+
 # Report missing tools
 for t in zsh starship nvim ghostty git; do
   command -v "$t" >/dev/null || echo "note: '$t' not found in PATH (install it separately)"
