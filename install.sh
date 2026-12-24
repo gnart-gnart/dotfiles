@@ -30,7 +30,7 @@ else
 fi
 
 # Maple Mono NF on Linux (not in Homebrew): download into ~/.local/share/fonts
-if [ "$OS" = linux ] && ! fc-list | grep -qi "Maple Mono NF"; then
+if [ "$OS" = linux ] && ! grep -qi "Maple Mono NF" <(fc-list); then
   FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/MapleMonoNF"
   TMP="$(mktemp -d)"
   echo "Installing Maple Mono NF -> $FONT_DIR"
