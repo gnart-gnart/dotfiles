@@ -1,49 +1,50 @@
 # dotfiles
 
-The same terminal setup on Bluefin, Windows (WSL2) and macOS: WezTerm, Neovim, Zsh,
-Starship, Leaf and the JetBrains Mono Nerd Font, themed with Bamboo Multiplex.
+Everforest Dark setup for Ghostty, Neovim, zsh and Starship. Works on macOS and Linux.
+
+| Path | Purpose |
+|------|---------|
+| `ghostty/config` | Everforest Dark, transparent blurred background |
+| `nvim/init.lua` | Everforest Dark, transparent background (built-in `vim.pack`) |
+| `zsh/.zshrc` | zsh config that loads Starship |
+| `starship/starship.toml` | Nerd Font symbols preset, full path, Everforest colors |
+| `install.sh` | Symlinks everything into place |
 
 ## Prerequisites
 
-1. **Install WezTerm first.** No script installs or updates it.
-   - Bluefin: `flatpak install flathub org.wezfurlong.wezterm`
-   - Windows: `winget install -e --id wez.wezterm` (in Windows)
-   - macOS: see <https://wezterm.org/install/macos.html>
-2. Platform requirements:
-   - Bluefin: Homebrew (ships with Bluefin). Other Linux distributions are not supported.
-   - Windows: Ubuntu 26.04 in WSL2, with Windows interop on, and `winget`.
-   - macOS (Apple Silicon or Intel): [Homebrew](https://brew.sh).
-3. Put this repository at `~/dotfiles`. On Windows, put it inside WSL only.
+Install [Homebrew](https://brew.sh) (macOS and Linux). `install.sh` then uses it to install
+`git zsh neovim starship` (plus Ghostty and JetBrainsMono Nerd Font on macOS).
 
-## Install
+On Linux, Ghostty and a Nerd Font are not in Homebrew: see https://ghostty.org/docs/install
+and https://www.nerdfonts.com.
 
-| Platform | Run in | Command |
-| --- | --- | --- |
-| Bluefin | a host terminal | `~/dotfiles/scripts/install.sh` |
-| Windows | Ubuntu 26.04 (WSL2) | `~/dotfiles/scripts/install.sh` |
-| macOS | a terminal | `~/dotfiles/scripts/install.sh` |
+Neovim 0.12+ is required because the config uses the built-in `vim.pack` plugin manager.
 
-Anything already at a link destination is renamed to `<name>.bak-YYYYMMDD-HHMMSS`.
-The scripts install what is missing; they do not upgrade tools that are already installed.
-Neovim downloads the Bamboo plugin the first time it starts.
+## Install from GitHub
 
-### Bluefin: manual step
-
-In Blur my Shell, enable application blur and add `org.wezfurlong.wezterm`.
-
-## Updating on Windows
-
-Windows machines only pull, never push. The WezTerm symlink counts as a local change
-that can block a pull, so update with:
-
-```bash
+1. Push this folder to a GitHub repo (e.g. `youruser/dotfiles`).
+2. On the target machine:
+```sh
+git clone https://github.com/youruser/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-git checkout -- wezterm/wezterm.lua
-git pull
-./scripts/install.sh
+./install.sh
+```
+3. Optionally make zsh your default shell: `chsh -s "$(command -v zsh)"`.
+4. Restart the terminal. Neovim installs the theme plugin on first launch.
+
+## Install from the zip
+
+```sh
+unzip dotfiles.zip -d ~/dotfiles
+cd ~/dotfiles
+./install.sh
 ```
 
-## Verified
-- [ ] Linux (Bluefin)
-- [ ] Windows (WSL)
-- [ ] macOS
+The script installs the tools with Homebrew, then symlinks into `~/.zshrc` and `~/.config/{starship.toml,nvim,ghostty/config}`.
+Existing files are moved to `~/.dotfiles-backup/<timestamp>/`. Re-running is safe.
+Because these are symlinks, keep the repo folder where it is.
+
+## Notes
+
+- Ghostty blur: `background-blur-radius` works on macOS and KDE Linux; elsewhere only transparency applies.
+- Set your terminal font to a Nerd Font so Starship icons render.

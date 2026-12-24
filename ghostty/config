@@ -1,0 +1,5 @@
+theme = Everforest Dark Hard
+background-opacity = 0.85
+background-blur-radius = 30
+macos-titlebar-style = transparent
+font-size = 14

@@ -1,16 +1,18 @@
-[[ -x /home/linuxbrew/.linuxbrew/bin/brew ]] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
-typeset -U path
-path=("$HOME/.local/bin" $path)
-
-HISTFILE="$HOME/.zsh_history"
+# History
+HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS
 
-bindkey -e
+# Completion
 autoload -Uz compinit && compinit
 
-alias kiro=kiro-cli
+# Homebrew (macOS and Linuxbrew)
+for b in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  [[ -x $b ]] && eval "$($b shellenv)" && break
+done
 
-eval "$(starship init zsh)"
+export EDITOR=nvim
+
+# Prompt
+command -v starship >/dev/null && eval "$(starship init zsh)"

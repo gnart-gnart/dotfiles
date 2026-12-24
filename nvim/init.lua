@@ -1,30 +1,16 @@
-vim.g.mapleader = ' '
-local o = vim.opt
-o.number = true
-o.relativenumber = true
-o.expandtab = true
-o.shiftwidth = 2
-o.tabstop = 2
-o.ignorecase = true
-o.smartcase = true
-o.termguicolors = true
-o.background = 'dark'
+-- Requires Neovim 0.12+ (built-in plugin manager: vim.pack)
+vim.g.mapleader = " "
+vim.opt.number = true
+vim.opt.termguicolors = true
+vim.opt.background = "dark"
 
--- WSL clipboard, from `:help clipboard-wsl`
-if vim.fn.has('wsl') == 1 then
-  local paste = [=[powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))]=]
-  vim.g.clipboard = {
-    name = 'WslClipboard',
-    copy = { ['+'] = 'clip.exe', ['*'] = 'clip.exe' },
-    paste = { ['+'] = paste, ['*'] = paste },
-    cache_enabled = 0,
-  }
+vim.pack.add({ "https://github.com/sainnhe/everforest" })
+
+vim.g.everforest_background = "medium"
+vim.g.everforest_transparent_background = 2
+vim.g.everforest_better_performance = 1
+vim.cmd.colorscheme("everforest")
+
+for _, g in ipairs({ "Normal", "NormalNC", "NormalFloat", "SignColumn", "EndOfBuffer" }) do
+  vim.api.nvim_set_hl(0, g, { bg = "NONE" })
 end
-o.clipboard = 'unnamedplus'
-
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
-vim.api.nvim_create_autocmd('TextYankPost', {
-  callback = function() vim.hl.on_yank() end,
-})
-
-require('plugins.bamboo')
