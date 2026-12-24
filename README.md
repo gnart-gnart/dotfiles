@@ -1,72 +1,49 @@
 # dotfiles
 
-WezTerm, zsh, Neovim and Starship with the Bamboo Multiplex theme.
+The same terminal setup on Bluefin, Windows (WSL2) and macOS: WezTerm, Neovim, Zsh,
+Starship, Leaf and the JetBrains Mono Nerd Font, themed with Bamboo Multiplex.
 
-WezTerm and your tools run on the host (WSL Ubuntu on Windows). Projects run in Podman devcontainers.
+## Prerequisites
 
-Existing configs are renamed to `*.bak.<timestamp>`. Keep the clone where it is; configs link into it.
+1. **Install WezTerm first.** No script installs or updates it.
+   - Bluefin: `flatpak install flathub org.wezfurlong.wezterm`
+   - Windows: `winget install -e --id wez.wezterm` (in Windows)
+   - macOS: see <https://wezterm.org/install/macos.html>
+2. Platform requirements:
+   - Bluefin: Homebrew (ships with Bluefin). Other Linux distributions are not supported.
+   - Windows: Ubuntu 26.04 in WSL2, with Windows interop on, and `winget`.
+   - macOS (Apple Silicon or Intel): [Homebrew](https://brew.sh).
+3. Put this repository at `~/dotfiles`. On Windows, put it inside WSL only.
 
-## Windows work laptop
+## Install
 
-1. In PowerShell: `wsl --install -d Ubuntu-26.04`
-2. In Ubuntu (not under `/mnt/c`):
+| Platform | Run in | Command |
+| --- | --- | --- |
+| Bluefin | a host terminal | `~/dotfiles/scripts/install.sh` |
+| Windows | Ubuntu 26.04 (WSL2) | `~/dotfiles/scripts/install.sh` |
+| macOS | a terminal | `~/dotfiles/scripts/install.sh` |
 
-   ```sh
-   git clone https://github.com/<user>/dotfiles.git ~/dotfiles
-   bash ~/dotfiles/install.sh
-   ```
+Anything already at a link destination is renamed to `<name>.bak-YYYYMMDD-HHMMSS`.
+The scripts install what is missing; they do not upgrade tools that are already installed.
+Neovim downloads the Bamboo plugin the first time it starts.
 
-3. Open WezTerm from the Start menu.
+### Bluefin: manual step
 
-## Bluefin
+In Blur my Shell, enable application blur and add `org.wezfurlong.wezterm`.
 
-1. In a terminal:
+## Updating on Windows
 
-   ```sh
-   git clone https://github.com/<user>/dotfiles.git ~/dotfiles
-   bash ~/dotfiles/install.sh
-   ```
+Windows machines only pull, never push. The WezTerm symlink counts as a local change
+that can block a pull, so update with:
 
-2. Open WezTerm.
-
-## macOS
-
-1. Install [Homebrew](https://brew.sh).
-2. ```sh
-   git clone https://github.com/<user>/dotfiles.git ~/dotfiles
-   bash ~/dotfiles/install.sh
-   ```
-3. Open WezTerm.
-
-## Devcontainers
-
-```sh
-dev                  # current directory
-dev ~/code/project
-dev --rebuild
+```bash
+cd ~/dotfiles
+git checkout -- wezterm/wezterm.lua
+git pull
+./scripts/install.sh
 ```
 
-`dev` starts the project's devcontainer, installs these configs in it and opens zsh. Projects without a devcontainer config use `devcontainer/devcontainer.json`. Debian and Ubuntu based images are supported.
-
-- Source files are shared with the host. Anything else in the container is lost on rebuild.
-- Run `git commit` and `git push` on the host, or set up credentials in the container.
-- In Neovim inside a container, paste host text with `Ctrl+Shift+V`.
-- Exit and rerun `dev` to pick up config changes.
-
-## Usage
-
-| Key | Action |
-|---|---|
-| `Ctrl+Shift+D` / `Ctrl+Shift+E` | Split right / down (opens a host shell) |
-| `Ctrl+Shift+Arrow` | Switch pane |
-| `Space w` / `Space q` / `Space e` (Neovim) | Save / quit / file explorer |
-
-- Machine-specific shell settings: `~/.zshrc.local`.
-- On Windows, keep projects in the Linux filesystem, and rerun `install.sh` after changing `wezterm/`. Edits to the Windows copy are replaced.
-
-## Update
-
-- Configs: `git pull`
-- Packages: `brew upgrade` and `sudo apt upgrade`
-- Neovim plugins: `:lua vim.pack.update()`, then `:write`
-- WezTerm on Bluefin: `rm -rf ~/.local/opt/wezterm`, then rerun `install.sh`
+## Verified
+- [ ] Linux (Bluefin)
+- [ ] Windows (WSL)
+- [ ] macOS

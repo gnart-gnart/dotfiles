@@ -1,0 +1,2 @@
+theme = "bamboo-multiplex"
+editor = "nvim +{$line}"
