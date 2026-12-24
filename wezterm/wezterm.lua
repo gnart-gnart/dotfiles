@@ -23,4 +23,14 @@ elseif target:find 'darwin' then
   config.macos_window_background_blur = 20
 end
 
+if target:find 'linux' then
+  config.default_prog = { '/usr/bin/zsh', '-l' }
+  config.window_decorations = 'RESIZE'
+  config.enable_wayland = true
+end
+
+config.use_fancy_tab_bar = false
+config.tab_bar_at_bottom = true
+config.show_new_tab_button_in_tab_bar = false
+
 return config
