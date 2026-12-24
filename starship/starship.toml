@@ -21,10 +21,10 @@ style = "bold blue"
 truncation_length = 0
 truncate_to_repo = false
 home_symbol = "~"
-read_only = " 󰌾"
+read_only = " \U000F033E"
 
 [git_branch]
-symbol = " "
+symbol = "\U0000F418 "
 style = "bold purple"
 
 [git_status]
@@ -40,96 +40,96 @@ style_user = "bold yellow"
 style = "bold orange"
 
 [aws]
-symbol = "  "
+symbol = "\U0000E7AD  "
 style = "bold orange"
 [buf]
-symbol = " "
+symbol = "\U0000F187 "
 [bun]
-symbol = " "
+symbol = "\U0000E76F "
 [c]
-symbol = " "
+symbol = "\U0000E61E "
 [cpp]
-symbol = " "
+symbol = "\U0000E61D "
 [cmake]
-symbol = " "
+symbol = "\U0000E794 "
 [conda]
-symbol = " "
+symbol = "\U0000F10C "
 [crystal]
-symbol = " "
+symbol = "\U0000E62F "
 [dart]
-symbol = " "
+symbol = "\U0000E798 "
 [deno]
-symbol = " "
+symbol = "\U0000E628 "
 [docker_context]
-symbol = " "
+symbol = "\U0000F308 "
 [elixir]
-symbol = " "
+symbol = "\U0000E62D "
 [elm]
-symbol = " "
+symbol = "\U0000E62C "
 [fennel]
-symbol = " "
+symbol = "\U0000E6AF "
 [fossil_branch]
-symbol = " "
+symbol = "\U0000F126 "
 [gcloud]
-symbol = "  "
+symbol = "\U0000E7B2  "
 [golang]
-symbol = " "
+symbol = "\U0000E626 "
 [gradle]
-symbol = " "
+symbol = "\U0000E660 "
 [guix_shell]
-symbol = " "
+symbol = "\U0000F325 "
 [haskell]
-symbol = " "
+symbol = "\U0000E777 "
 [haxe]
-symbol = " "
+symbol = "\U0000E666 "
 [hg_branch]
-symbol = " "
+symbol = "\U0000F126 "
 [java]
-symbol = " "
+symbol = "\U0000E256 "
 [julia]
-symbol = " "
+symbol = "\U0000E624 "
 [kotlin]
-symbol = " "
+symbol = "\U0000E634 "
 [lua]
-symbol = " "
+symbol = "\U0000E620 "
 [memory_usage]
-symbol = "󰍛 "
+symbol = "\U000F035B "
 [meson]
-symbol = "󰔷 "
+symbol = "\U000F0D37 "
 [nim]
-symbol = "󰆥 "
+symbol = "\U000F01A5 "
 [nix_shell]
-symbol = " "
+symbol = "\U0000F313 "
 [nodejs]
-symbol = " "
+symbol = "\U0000E718 "
 [ocaml]
-symbol = " "
+symbol = "\U0000E67A "
 [os.symbols]
-Macos = "󰀵 "
-Ubuntu = " "
-Debian = " "
-Arch = "󰣇 "
-Fedora = " "
-Linux = " "
+Macos = "\U000F0035 "
+Ubuntu = "\U0000F31B "
+Debian = "\U0000F306 "
+Arch = "\U000F08C7 "
+Fedora = "\U0000F30A "
+Linux = "\U0000F17C "
 [package]
-symbol = "󰏗 "
+symbol = "\U000F03D7 "
 [perl]
-symbol = " "
+symbol = "\U0000E67E "
 [php]
-symbol = " "
+symbol = "\U0000E608 "
 [pijul_channel]
-symbol = " "
+symbol = "\U0000F126 "
 [python]
-symbol = " "
+symbol = "\U0000E73C "
 [rlang]
-symbol = "󰟔 "
+symbol = "\U000F07D4 "
 [ruby]
-symbol = " "
+symbol = "\U0000E791 "
 [rust]
-symbol = "󱘗 "
+symbol = "\U000F1617 "
 [scala]
-symbol = " "
+symbol = "\U0000E737 "
 [swift]
-symbol = " "
+symbol = "\U0000E755 "
 [zig]
-symbol = " "
+symbol = "\U0000E6A9 "

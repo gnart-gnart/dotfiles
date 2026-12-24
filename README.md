@@ -13,10 +13,10 @@ Everforest Dark setup for Ghostty, Neovim, zsh and Starship. Works on macOS and 
 ## Prerequisites
 
 Install [Homebrew](https://brew.sh) (macOS and Linux). `install.sh` then uses it to install
-`git zsh neovim starship` (plus Ghostty and JetBrainsMono Nerd Font on macOS).
+`git zsh neovim starship` (plus Ghostty and Maple Mono on macOS).
 
-On Linux, Ghostty and a Nerd Font are not in Homebrew: see https://ghostty.org/docs/install
-and https://www.nerdfonts.com.
+On Linux, Ghostty and Maple Mono are not in Homebrew: see https://ghostty.org/docs/install
+and https://github.com/subframe7536/maple-font.
 
 Neovim 0.12+ is required because the config uses the built-in `vim.pack` plugin manager.
 
@@ -47,4 +47,4 @@ Because these are symlinks, keep the repo folder where it is.
 ## Notes
 
 - Ghostty blur: `background-blur-radius` works on macOS and KDE Linux; elsewhere only transparency applies.
-- Set your terminal font to a Nerd Font so Starship icons render.
+- Starship icons render because the Maple Mono NF font (installed by `install.sh`) includes Nerd Font symbols.

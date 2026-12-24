@@ -1,0 +1,8 @@
+{
+  "plugins": {
+    "everforest": {
+      "rev": "755cfac99d7390ca5c23de120a5145267e73f496",
+      "src": "https://github.com/sainnhe/everforest"
+    }
+  }
+}

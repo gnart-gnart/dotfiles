@@ -22,9 +22,9 @@ fi
 if command -v brew >/dev/null; then
   brew install git zsh neovim starship
   if [ "$OS" = macos ]; then
-    brew install --cask ghostty font-jetbrains-mono-nerd-font
+    brew install --cask ghostty font-maple-mono-nf
   else
-    echo "note: install Ghostty and a Nerd Font on Linux separately (not in Homebrew)."
+    echo "note: install Ghostty and Maple Mono on Linux separately (not in Homebrew)."
   fi
 else
   echo "Homebrew not found. Install it from https://brew.sh and re-run." >&2
@@ -61,4 +61,4 @@ fi
 for t in zsh starship nvim ghostty git; do
   command -v "$t" >/dev/null || echo "note: '$t' not found in PATH (install it separately)"
 done
-echo "Done. Install a Nerd Font (e.g. JetBrainsMono Nerd Font) and restart your terminal."
+echo "Done. Install Maple Mono and restart your terminal."
