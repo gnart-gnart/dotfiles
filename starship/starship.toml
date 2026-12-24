@@ -50,6 +50,7 @@ symbol = "\U0000E76F "
 symbol = "\U0000E61E "
 [cpp]
 symbol = "\U0000E61D "
+disabled = false
 [cmake]
 symbol = "\U0000E794 "
 [conda]
