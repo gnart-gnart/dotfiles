@@ -7,9 +7,6 @@ set -euo pipefail
 
 [ "$(uname -s)" = "Darwin" ] || die "this installer is for macOS"
 
-# Checks come first: nothing is changed until they all pass
-[ -d /Applications/WezTerm.app ] || [ -d "$HOME/Applications/WezTerm.app" ] ||
-  die "WezTerm is not installed. Download it from https://wezterm.org/install/macos.html"
 require_checkout
 
 brew_bin=""
@@ -22,6 +19,8 @@ done
 [ -n "$brew_bin" ] || die "Homebrew is required. Install it from https://brew.sh and run this again."
 eval "$("$brew_bin" shellenv)"
 
+[ -d /Applications/WezTerm.app ] || [ -d "$HOME/Applications/WezTerm.app" ] ||
+  brew install --cask wezterm
 brew list --formula neovim >/dev/null 2>&1 || brew install neovim
 install_starship
 install_leaf

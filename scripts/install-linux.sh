@@ -13,8 +13,8 @@ is_bluefin() {
 is_bluefin || die "only Bluefin is supported; other Linux distributions are out of scope"
 
 # Checks come first: nothing is changed until they all pass
-flatpak info org.wezfurlong.wezterm >/dev/null 2>&1 ||
-  die "WezTerm is not installed. Install it with: flatpak install flathub org.wezfurlong.wezterm"
+brew list --formula wezterm >/dev/null 2>&1 ||
+  brew install wezterm/wezterm-linuxbrew/wezterm
 require_checkout
 
 if ! command -v brew >/dev/null 2>&1; then
