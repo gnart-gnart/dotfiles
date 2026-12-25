@@ -16,3 +16,7 @@ export EDITOR=nvim
 
 # Prompt
 command -v starship >/dev/null && eval "$(starship init zsh)"
+
+# Aliases
+alias kiro=kiro-cli
+alias unlock='echo "test" | gpg --clearsign > /dev/null'
